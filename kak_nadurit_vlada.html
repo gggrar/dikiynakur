@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как надурить Влада</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    font-family: system-ui, Arial, sans-serif; color: #172033;
+    background: radial-gradient(circle at 50% 20%, #f8fbff, #dce8f8 70%);
+  }
+  .game {
+    width: min(940px, 94vw); min-height: 570px; padding: 28px;
+    background: rgba(255,255,255,.86); border: 1px solid #d5deeb;
+    border-radius: 26px; box-shadow: 0 18px 55px #20345420;
+  }
+  h1 { margin: 0; text-align: center; font-size: clamp(25px, 4vw, 36px); }
+  .subtitle { text-align: center; color: #64748b; margin: 8px 0 24px; }
+  .stage {
+    display: grid; grid-template-columns: 1fr 230px; gap: 20px;
+    align-items: center; min-height: 390px;
+  }
+  .scene {
+    min-height: 370px; border-radius: 22px; display: grid; place-items: center;
+    background: linear-gradient(#e9f4ff, #f8fbff);
+    border: 1px solid #dce8f5; overflow: hidden;
+  }
+  .person { width: 250px; height: 340px; position: relative; }
+  .hair {
+    position: absolute; z-index: 3; left: 76px; top: 17px; width: 100px; height: 58px;
+    background: #4a3027; border-radius: 48% 48% 25% 25%;
+  }
+  .hair:before, .hair:after {
+    content: ""; position: absolute; background: #4a3027; border-radius: 50%;
+  }
+  .hair:before { width: 38px; height: 38px; left: -8px; top: 20px; }
+  .hair:after { width: 44px; height: 40px; right: -7px; top: 15px; }
+  .head {
+    position: absolute; z-index: 2; left: 72px; top: 37px; width: 108px; height: 125px;
+    border-radius: 45% 45% 48% 48%; background: hsl(25 72% 75%);
+    transition: background .12s linear;
+  }
+  .ear { position: absolute; top: 85px; width: 19px; height: 30px; border-radius: 50%; background: inherit; }
+  .ear.left { left: 62px; } .ear.right { right: 62px; }
+  .eye { position: absolute; top: 49px; width: 8px; height: 11px; background: #263238; border-radius: 50%; }
+  .eye.left { left: 28px; } .eye.right { right: 28px; }
+  .brow { position: absolute; top: 36px; width: 24px; height: 4px; background: #4a3027; border-radius: 5px; transition: transform .2s; }
+  .brow.left { left: 20px; } .brow.right { right: 20px; }
+  .mouth {
+    position: absolute; left: 39px; top: 83px; width: 30px; height: 13px;
+    border-bottom: 3px solid #8e3f42; border-radius: 0 0 50% 50%;
+    transition: all .2s;
+  }
+  .neck { position: absolute; z-index: 1; left: 111px; top: 146px; width: 31px; height: 34px; background: hsl(25 72% 75%); transition: background .12s linear; }
+  .body {
+    position: absolute; left: 44px; top: 170px; width: 164px; height: 145px;
+    background: #2874bd; border-radius: 38px 38px 15px 15px;
+  }
+  .body:after {
+    content: ""; position: absolute; left: 70px; top: 0; height: 100%; width: 24px;
+    background: #1d5e9d; opacity: .7;
+  }
+  .arm { position: absolute; top: 185px; width: 35px; height: 115px; background: #2874bd; border-radius: 22px; }
+  .arm.left { left: 22px; transform: rotate(9deg); } .arm.right { right: 22px; transform: rotate(-9deg); }
+  .status {
+    text-align: center; font-weight: 700; font-size: 21px; margin-top: 6px;
+  }
+  .panel { display: flex; flex-direction: column; gap: 15px; }
+  button {
+    border: 0; border-radius: 16px; padding: 19px 16px; font-size: 20px;
+    font-weight: 800; color: white; background: #3478d4; cursor: pointer;
+    box-shadow: 0 7px 0 #20569e; transition: transform .08s, box-shadow .08s;
+  }
+  button:active { transform: translateY(5px); box-shadow: 0 2px 0 #20569e; }
+  button:disabled { opacity: .7; cursor: default; }
+  .count { text-align: center; font-size: 18px; font-weight: 700; }
+  .bar { height: 13px; border-radius: 20px; background: #e2e8f0; overflow: hidden; }
+  .fill { height: 100%; width: 0%; background: linear-gradient(90deg,#8cc8ef,#2876d5); transition: width .1s; }
+  .hint { color: #64748b; font-size: 14px; text-align: center; line-height: 1.45; }
+  .reset { background: #64748b; box-shadow: 0 6px 0 #475569; font-size: 15px; padding: 12px; }
+  @media (max-width: 650px) {
+    .stage { grid-template-columns: 1fr; }
+    .scene { min-height: 330px; }
+    .person { transform: scale(.88); }
+    .panel { max-width: 320px; width: 100%; margin: auto; }
+    .game { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="game">
+  <h1>Как надурить Влада</h1>
+  <p class="subtitle">Нажимай кнопку и наблюдай за волшебным изменением цвета!</p>
+  <section class="stage">
+    <div>
+      <div class="scene">
+        <div class="person" aria-label="Мультяшный школьник">
+          <div class="hair"></div>
+          <div class="ear left"></div><div class="ear right"></div>
+          <div class="head" id="head">
+            <div class="brow left" id="browL"></div><div class="brow right" id="browR"></div>
+            <div class="eye left"></div><div class="eye right"></div>
+            <div class="mouth" id="mouth"></div>
+          </div>
+          <div class="neck" id="neck"></div>
+          <div class="arm left"></div><div class="arm right"></div>
+          <div class="body"></div>
+        </div>
+      </div>
+      <div class="status" id="status">😄 Влад доволен!</div>
+    </div>
+    <aside class="panel">
+      <button id="push">ТЯГА</button>
+      <div class="count"><span id="count">0</span> / 100 нажатий</div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="hint" id="hint">Пока всё отлично. До финального состояния — 100 нажатий.</div>
+      <button class="reset" id="reset">Начать заново</button>
+    </aside>
+  </section>
+</main>
+<script>
+  let clicks = 0;
+  const head = document.getElementById('head');
+  const neck = document.getElementById('neck');
+  const mouth = document.getElementById('mouth');
+  const browL = document.getElementById('browL');
+  const browR = document.getElementById('browR');
+  const count = document.getElementById('count');
+  const fill = document.getElementById('fill');
+  const status = document.getElementById('status');
+  const hint = document.getElementById('hint');
+  const push = document.getElementById('push');
+
+  function update() {
+    const p = clicks / 100;
+    // Меняется только цвет кожи: волосы и одежда остаются прежними.
+    const hue = 25 - 205 * p;
+    const sat = 72 - 5 * p;
+    const light = 75 - 18 * p;
+    const skin = `hsl(${hue} ${sat}% ${light}%)`;
+    head.style.background = skin;
+    neck.style.background = skin;
+    count.textContent = clicks;
+    fill.style.width = `${clicks}%`;
+
+    if (clicks < 34) {
+      status.textContent = '😄 Влад радостный!';
+      hint.textContent = 'Всё спокойно, Влад в хорошем настроении.';
+      mouth.style.top = '83px'; mouth.style.height = '13px';
+      mouth.style.borderBottom = '3px solid #8e3f42';
+      mouth.style.borderTop = '0';
+      browL.style.transform = browR.style.transform = 'none';
+    } else if (clicks < 67) {
+      status.textContent = '😌 Влад расслабился';
+      hint.textContent = 'Настроение стало спокойным и сонным.';
+      mouth.style.top = '88px'; mouth.style.height = '3px';
+      mouth.style.borderBottom = '2px solid #8e3f42';
+      browL.style.transform = browR.style.transform = 'none';
+    } else {
+      status.textContent = clicks === 100 ? '😟 Влад очень встревожен!' : '😟 Влад начинает тревожиться…';
+      hint.textContent = clicks === 100 ? 'Финал! Влад достиг максимального уровня тревоги.' : 'Каждое нажатие усиливает тревогу.';
+      mouth.style.top = '91px'; mouth.style.height = '13px';
+      mouth.style.borderBottom = '0';
+      mouth.style.borderTop = '3px solid #8e3f42';
+      browL.style.transform = 'rotate(18deg) translateY(5px)';
+      browR.style.transform = 'rotate(-18deg) translateY(5px)';
+    }
+    if (clicks === 100) {
+      push.disabled = true;
+      push.textContent = 'ГОТОВО!';
+    }
+  }
+  push.addEventListener('click', () => {
+    if (clicks < 100) { clicks++; update(); }
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    clicks = 0; push.disabled = false; push.textContent = 'ТЯГА'; update();
+  });
+  update();
+</script>
+</body>
+</html>
